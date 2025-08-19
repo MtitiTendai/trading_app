@@ -1,24 +1,44 @@
-import logo from './logo.svg';
-import './App.css';
+import React, { useState } from "react";
+import { BrowserRouter as Router, Routes, Route } from "react-router-dom";
+import Header from "./components/Header";
+import Footer from "./components/Footer";
+
+import Home from "./pages/Home";
+import Login from "./pages/Login";
+import Signup from "./pages/Signup";
+import Dashboard from "./pages/Dashboard";
+import Investments from "./pages/Investments";
+import Referrals from "./pages/Referrals";
+import Profile from "./pages/Profile";
 
 function App() {
+  const [isLoggedIn, setIsLoggedIn] = useState(false); 
+
   return (
-    <div className="App">
-      <header className="App-header">
-        <img src={logo} className="App-logo" alt="logo" />
-        <p>
-          Edit <code>src/App.js</code> and save to reload.
-        </p>
-        <a
-          className="App-link"
-          href="https://reactjs.org"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          Learn React
-        </a>
-      </header>
-    </div>
+    <Router>
+      {/* Header appears on all pages */}
+      <Header isLoggedIn={isLoggedIn} setIsLoggedIn={setIsLoggedIn} />
+
+      <Routes>
+        <Route path="/" element={<Home />} />
+        <Route
+          path="/signup"
+          element={<Signup setIsLoggedIn={setIsLoggedIn} />}
+        />
+        <Route
+          path="/login"
+          element={<Login setIsLoggedIn={setIsLoggedIn} />}
+        />
+        <Route path="/dashboard" element={<Dashboard />} />
+        <Route path="/investments" element={<Investments />} />
+        <Route path="/referrals" element={<Referrals />} />
+        <Route path="/profile" element={<Profile />} />
+       
+      </Routes>
+
+      {/* Footer appears on all pages */}
+      <Footer />
+    </Router>
   );
 }
 
