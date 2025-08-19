@@ -1,0 +1,18 @@
+{
+  "files": {
+    "main.css": "/trading_app/static/css/main.ce277522.css",
+    "main.js": "/trading_app/static/js/main.2316b8ac.js",
+    "static/js/453.670e15c7.chunk.js": "/trading_app/static/js/453.670e15c7.chunk.js",
+    "static/media/dashboard2.png": "/trading_app/static/media/dashboard2.e5ef5702189abd082c68.png",
+    "static/media/background2.jpg": "/trading_app/static/media/background2.96681141b4a918e22fbb.jpg",
+    "static/media/tr_logo.jpg": "/trading_app/static/media/tr_logo.08408a8299d42e64b42b.jpg",
+    "index.html": "/trading_app/index.html",
+    "main.ce277522.css.map": "/trading_app/static/css/main.ce277522.css.map",
+    "main.2316b8ac.js.map": "/trading_app/static/js/main.2316b8ac.js.map",
+    "453.670e15c7.chunk.js.map": "/trading_app/static/js/453.670e15c7.chunk.js.map"
+  },
+  "entrypoints": [
+    "static/css/main.ce277522.css",
+    "static/js/main.2316b8ac.js"
+  ]
+}
