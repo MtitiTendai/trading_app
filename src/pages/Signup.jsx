@@ -4,19 +4,19 @@ import { FaUser, FaEnvelope, FaLock, FaPhone, FaGift } from "react-icons/fa";
 import bgImage from "../assets/background2.jpg";
 import { signup } from "../services/authService";
 
-export default function Signup({ setIsLoggedIn }) {
+export default function Signup() {
   const navigate = useNavigate();
   const [fullName, setFullName] = useState("");
   const [email, setEmail] = useState("");
   const [phone, setPhone] = useState("");
   const [password, setPassword] = useState("");
   const [referral, setReferral] = useState("");
-  const [photo, setPhoto] = useState(null); // New state for photo
+  const [photo, setPhoto] = useState(null);
   const [errors, setErrors] = useState({});
   const [backendError, setBackendError] = useState("");
 
   const validateEmail = (value) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(value);
-  const validatePhone = (value) => /^\+?\d{7,15}$/.test(value); 
+  const validatePhone = (value) => /^\+?\d{7,15}$/.test(value);
   const validatePassword = (value) => value.length >= 6;
 
   const handleSubmit = async (e) => {
@@ -24,31 +24,13 @@ export default function Signup({ setIsLoggedIn }) {
     let tempErrors = {};
     let isValid = true;
 
-    if (!fullName) {
-      tempErrors.fullName = "Full Name is required";
-      isValid = false;
-    }
-    if (!email) {
-      tempErrors.email = "Email is required";
-      isValid = false;
-    } else if (!validateEmail(email)) {
-      tempErrors.email = "Invalid email format";
-      isValid = false;
-    }
-    if (!phone) {
-      tempErrors.phone = "Phone number is required";
-      isValid = false;
-    } else if (!validatePhone(phone)) {
-      tempErrors.phone = "Invalid phone number";
-      isValid = false;
-    }
-    if (!password) {
-      tempErrors.password = "Password is required";
-      isValid = false;
-    } else if (!validatePassword(password)) {
-      tempErrors.password = "Password must be at least 6 characters";
-      isValid = false;
-    }
+    if (!fullName) { tempErrors.fullName = "Full Name is required"; isValid = false; }
+    if (!email) { tempErrors.email = "Email is required"; isValid = false; } 
+    else if (!validateEmail(email)) { tempErrors.email = "Invalid email format"; isValid = false; }
+    if (!phone) { tempErrors.phone = "Phone number is required"; isValid = false; }
+    else if (!validatePhone(phone)) { tempErrors.phone = "Invalid phone number"; isValid = false; }
+    if (!password) { tempErrors.password = "Password is required"; isValid = false; }
+    else if (!validatePassword(password)) { tempErrors.password = "Password must be at least 6 characters"; isValid = false; }
 
     setErrors(tempErrors);
     setBackendError("");
@@ -56,19 +38,14 @@ export default function Signup({ setIsLoggedIn }) {
     if (isValid) {
       try {
         const formData = new FormData();
-        formData.append("fullName", fullName);
-        formData.append("email", email);
-        formData.append("phone", phone);
+        formData.append("username", fullName.trim());
+        formData.append("email", email.trim());
         formData.append("password", password);
-        formData.append("referral", referral);
-        if (photo) formData.append("photo", photo); // Append photo if provided
+        formData.append("sponsor_id", referral ? referral.trim() : "");
+        if (photo) formData.append("photo", photo);
 
-        const data = await signup(formData, true); // true indicates FormData
-
-        // Store token in localStorage
-        localStorage.setItem("token", data.token);
-        setIsLoggedIn(true);
-        navigate("/");
+        await signup(formData); // Make sure your backend handles multipart/form-data
+        navigate("/login");
       } catch (error) {
         setBackendError(error.message || "Server error. Please try again later.");
       }
@@ -100,13 +77,9 @@ export default function Signup({ setIsLoggedIn }) {
               placeholder="Full Name"
               value={fullName}
               onChange={(e) => setFullName(e.target.value)}
-              className={`w-full pl-10 pr-4 py-2 rounded-lg bg-white/20 border ${
-                errors.fullName ? "border-red-500" : "border-white/30"
-              } text-white placeholder-gray-300 focus:outline-none focus:ring-2 focus:ring-yellow-400`}
+              className={`w-full pl-10 pr-4 py-2 rounded-lg bg-white/20 border ${errors.fullName ? "border-red-500" : "border-white/30"} text-white placeholder-gray-300 focus:outline-none focus:ring-2 focus:ring-yellow-400`}
             />
-            {errors.fullName && (
-              <p className="text-red-400 text-sm mt-1">{errors.fullName}</p>
-            )}
+            {errors.fullName && <p className="text-red-400 text-sm mt-1">{errors.fullName}</p>}
           </div>
 
           {/* Email */}
@@ -117,13 +90,9 @@ export default function Signup({ setIsLoggedIn }) {
               placeholder="Email address"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
-              className={`w-full pl-10 pr-4 py-2 rounded-lg bg-white/20 border ${
-                errors.email ? "border-red-500" : "border-white/30"
-              } text-white placeholder-gray-300 focus:outline-none focus:ring-2 focus:ring-yellow-400`}
+              className={`w-full pl-10 pr-4 py-2 rounded-lg bg-white/20 border ${errors.email ? "border-red-500" : "border-white/30"} text-white placeholder-gray-300 focus:outline-none focus:ring-2 focus:ring-yellow-400`}
             />
-            {errors.email && (
-              <p className="text-red-400 text-sm mt-1">{errors.email}</p>
-            )}
+            {errors.email && <p className="text-red-400 text-sm mt-1">{errors.email}</p>}
           </div>
 
           {/* Phone */}
@@ -134,13 +103,9 @@ export default function Signup({ setIsLoggedIn }) {
               placeholder="Phone Number"
               value={phone}
               onChange={(e) => setPhone(e.target.value)}
-              className={`w-full pl-10 pr-4 py-2 rounded-lg bg-white/20 border ${
-                errors.phone ? "border-red-500" : "border-white/30"
-              } text-white placeholder-gray-300 focus:outline-none focus:ring-2 focus:ring-yellow-400`}
+              className={`w-full pl-10 pr-4 py-2 rounded-lg bg-white/20 border ${errors.phone ? "border-red-500" : "border-white/30"} text-white placeholder-gray-300 focus:outline-none focus:ring-2 focus:ring-yellow-400`}
             />
-            {errors.phone && (
-              <p className="text-red-400 text-sm mt-1">{errors.phone}</p>
-            )}
+            {errors.phone && <p className="text-red-400 text-sm mt-1">{errors.phone}</p>}
           </div>
 
           {/* Password */}
@@ -151,13 +116,9 @@ export default function Signup({ setIsLoggedIn }) {
               placeholder="Password"
               value={password}
               onChange={(e) => setPassword(e.target.value)}
-              className={`w-full pl-10 pr-4 py-2 rounded-lg bg-white/20 border ${
-                errors.password ? "border-red-500" : "border-white/30"
-              } text-white placeholder-gray-300 focus:outline-none focus:ring-2 focus:ring-yellow-400`}
+              className={`w-full pl-10 pr-4 py-2 rounded-lg bg-white/20 border ${errors.password ? "border-red-500" : "border-white/30"} text-white placeholder-gray-300 focus:outline-none focus:ring-2 focus:ring-yellow-400`}
             />
-            {errors.password && (
-              <p className="text-red-400 text-sm mt-1">{errors.password}</p>
-            )}
+            {errors.password && <p className="text-red-400 text-sm mt-1">{errors.password}</p>}
           </div>
 
           {/* Referral Code */}
@@ -197,3 +158,7 @@ export default function Signup({ setIsLoggedIn }) {
     </div>
   );
 }
+
+
+
+

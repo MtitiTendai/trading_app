@@ -10,7 +10,7 @@ export default function TradingTips() {
   ];
 
   return (
-    <section className="py-16 bg-gradient-to-r from-indigo-50 to-indigo-100">
+    <section className="py-16 bg-gradient-to-r from-indigo-50 to-slate-600">
       <h2 className="text-3xl font-bold text-center mb-12">Trading Tips</h2>
       <div className="max-w-5xl mx-auto grid md:grid-cols-2 gap-8">
         {tips.map((tip, idx) => (

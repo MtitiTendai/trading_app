@@ -1,15 +1,22 @@
-const API_URL = "http://localhost:5000"; 
+// authService.js
+const API_URL = "http://localhost:5000";
 
 // Signup
 export const signup = async (userData) => {
   try {
+    const isFormData = typeof FormData !== "undefined" && userData instanceof FormData;
+
     const res = await fetch(`${API_URL}/signup`, {
       method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(userData),
+      headers: isFormData ? {} : { "Content-Type": "application/json" },
+      body: isFormData ? userData : JSON.stringify(userData),
     });
 
-    return await res.json();
+    const data = await res.json();
+    if (!res.ok) {
+      throw new Error(data.error || "Signup failed");
+    }
+    return data;
   } catch (err) {
     console.error("Signup error:", err);
     throw err;
@@ -26,12 +33,13 @@ export const login = async (credentials) => {
     });
 
     const data = await res.json();
-
-    if (res.ok && data.token) {
-      // store JWT in localStorage
-      localStorage.setItem("token", data.token);
+    if (!res.ok) {
+      throw new Error(data.error || data.message || "Login failed");
     }
 
+    if (data.token) {
+      localStorage.setItem("token", data.token);
+    }
     return data;
   } catch (err) {
     console.error("Login error:", err);
@@ -49,23 +57,26 @@ export const getToken = () => {
   return localStorage.getItem("token");
 };
 
-// ✅ Get current logged-in user info
+// Get current logged-in user info
 export const getUser = async () => {
   const token = getToken();
   if (!token) throw new Error("No token found");
 
   try {
-    const res = await fetch(`${API_URL}/api/me`, {
+    const res = await fetch(`${API_URL}/me`, {
       headers: { Authorization: `Bearer ${token}` },
     });
 
+    const data = await res.json();
     if (!res.ok) {
-      throw new Error("Failed to fetch user info");
+      if (res.status === 401) logout();
+      throw new Error(data.error || "Failed to fetch user info");
     }
 
-    return await res.json(); // Should return { id, username, email, photo }
+    return data; // { id, username, email, ... }
   } catch (err) {
     console.error("Get user error:", err);
     throw err;
   }
 };
+

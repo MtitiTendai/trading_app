@@ -8,6 +8,7 @@ import Testimonials from "../components/Testimonials";
 import TradingTips from "../components/TradingTips";
 import CTA from "../components/CTA";
 import MoreCharts from "../components/MoreCharts";
+/*import MaChart from "../components/MaChart"; */
 
 
 export default function Home() {
@@ -21,7 +22,8 @@ export default function Home() {
       <Testimonials />
       <TradingTips />      
       <MoreCharts />       
-      <CTA />        
+      <CTA />     
+     
 
       {/* Newsletter Section */}
       <Newsletter/>

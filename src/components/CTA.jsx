@@ -10,7 +10,7 @@ export default function CTA() {
         Join Ubuntu Botho Community today and start trading smarter!
       </p>
       <button className="px-8 py-4 bg-yellow-400 text-black font-semibold rounded-lg hover:bg-yellow-300 hover:scale-105 transition transform shadow-lg">
-        Get Started
+        Create Demo Account
       </button>
     </section>
   );

@@ -1,37 +1,40 @@
 import React, { useState, useEffect } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { Link, useNavigate, useLocation } from "react-router-dom";
 import logo from "../assets/tr_logo.jpg";
-import { logout, getToken, getUser } from "../services/authService";
+import { logout, getToken } from "../services/authService";
+import { FaUserCircle } from "react-icons/fa";
 
 export default function Header() {
-  const [isOpen, setIsOpen] = useState(false); // Mobile menu
-  const [dropdown, setDropdown] = useState(""); // Dropdown
+  const [isOpen, setIsOpen] = useState(false);
+  const [dropdown, setDropdown] = useState("");
   const [isLoggedIn, setIsLoggedIn] = useState(!!getToken());
-  const [user, setUser] = useState(null); // Store user info
+  const [user, setUser] = useState(null);
   const navigate = useNavigate();
+  const location = useLocation();
 
+  // Load user from localStorage on mount or login change
   useEffect(() => {
-    const checkLogin = () => {
+    const storedUser = localStorage.getItem("user");
+    if (storedUser) {
+      setUser(JSON.parse(storedUser));
+      setIsLoggedIn(true);
+    } else {
+      setUser(null);
+      setIsLoggedIn(false);
+    }
+  }, [isLoggedIn]);
+
+  // Listen to storage changes (multi-tab login/logout)
+  useEffect(() => {
+    const handleStorageChange = () => {
       const token = getToken();
       setIsLoggedIn(!!token);
-      if (token) fetchUser();
+      const storedUser = localStorage.getItem("user");
+      setUser(storedUser ? JSON.parse(storedUser) : null);
     };
-    window.addEventListener("storage", checkLogin);
-    return () => window.removeEventListener("storage", checkLogin);
+    window.addEventListener("storage", handleStorageChange);
+    return () => window.removeEventListener("storage", handleStorageChange);
   }, []);
-
-  const fetchUser = async () => {
-    try {
-      const data = await getUser(); // Should return { name, email, photo }
-      setUser(data);
-    } catch (err) {
-      console.error("Error fetching user info:", err);
-    }
-  };
-
-  useEffect(() => {
-    if (isLoggedIn) fetchUser();
-  }, [isLoggedIn]);
 
   const handleLogout = () => {
     logout();
@@ -40,32 +43,36 @@ export default function Header() {
     navigate("/login");
   };
 
-  const menuItems = [
-    {
-      name: "Home",
-      path: "/",
-      dropdown: [
-        { name: "Dashboard", path: "/dashboard" },
-        { name: "Market Trends", path: "/market" },
-      ],
-    },
-    {
-      name: "Investments",
-      path: "/investments",
-      dropdown: [
-        { name: "Make Investment", path: "/invest" },
-        { name: "My Investments", path: "/my-investments" },
-      ],
-    },
-    {
-      name: "Referrals",
-      path: "/referrals",
-      dropdown: [
-        { name: "Invite Friends", path: "/invite" },
-        { name: "My Bonuses", path: "/bonuses" },
-      ],
-    },
-  ];
+  const isAboutPage = location.pathname === "/about";
+
+  const menuItems = isAboutPage
+    ? [{ name: "Home", path: "/", dropdown: [] }]
+    : [
+        {
+          name: "Home",
+          path: "/",
+          dropdown: [
+            { name: "Dashboard", path: "/dashboard" },
+            { name: "Market Trends", path: "/market" },
+          ],
+        },
+        {
+          name: "Investments",
+          path: "/investments",
+          dropdown: [
+            { name: "Make Investment", path: "/invest" },
+            { name: "My Investments", path: "/my-investments" },
+          ],
+        },
+        {
+          name: "Referrals",
+          path: "/referrals",
+          dropdown: [
+            { name: "Invite Friends", path: "/invite" },
+            { name: "My Bonuses", path: "/bonuses" },
+          ],
+        },
+      ];
 
   return (
     <header className="bg-gray-900 text-white shadow-md">
@@ -73,9 +80,11 @@ export default function Header() {
         <div className="flex justify-between items-center py-4">
           {/* Logo */}
           <div className="flex items-center gap-3">
-            <img src={logo} alt="Logo" className="h-20 w-20 rounded" />
+            <Link to="/">
+              <img src={logo} alt="Logo" className="h-20 w-20 rounded" />
+            </Link>
             <div className="text-2xl font-bold tracking-wide text-green-400">
-              Ubuntu Botho Community Investment
+              <Link to="/">Ubuntu Botho Community Investment</Link>
             </div>
           </div>
 
@@ -94,8 +103,7 @@ export default function Header() {
                 >
                   {item.name}
                 </Link>
-
-                {dropdown === item.name && (
+                {dropdown === item.name && item.dropdown.length > 0 && (
                   <div className="absolute top-full left-0 bg-gray-800 mt-2 rounded shadow-lg py-2 w-48 z-50">
                     {item.dropdown.map((sub, idx) => (
                       <Link
@@ -111,36 +119,40 @@ export default function Header() {
               </div>
             ))}
 
-            {/* Profile / Login & Open Account */}
-            <div className="ml-4">
+            {/* Login / Logout with profile photo */}
+            <div className="ml-4 relative">
               {!isLoggedIn ? (
-                <>
-                  <Link
-                    to="/login"
-                    className="px-4 py-2 bg-indigo-600 text-white rounded hover:bg-indigo-500"
-                  >
-                    Login
-                  </Link>
-                  <Link
-                    to="/signup"
-                    className="ml-2 px-4 py-2 bg-yellow-400 text-black rounded hover:bg-yellow-300"
-                  >
-                    Open Account
-                  </Link>
-                </>
+                <Link
+                  to="/login"
+                  className="px-4 py-2 bg-indigo-600 text-white rounded hover:bg-indigo-500"
+                >
+                  Login
+                </Link>
               ) : (
-                <div className="relative">
-                  <img
-                    src={user?.photo || "/default-profile.png"}
-                    alt="Profile"
-                    className="h-10 w-10 rounded-full cursor-pointer"
-                    onClick={() =>
-                      setDropdown(dropdown === "profile" ? "" : "profile")
-                    }
-                  />
+                <div>
+                  {user?.profilePicture ? (
+                    <img
+                      src={user.profilePicture}
+                      alt="Profile"
+                      className="h-10 w-10 rounded-full cursor-pointer border-2 border-yellow-400"
+                      onClick={() =>
+                        setDropdown(dropdown === "profile" ? "" : "profile")
+                      }
+                    />
+                  ) : (
+                    <FaUserCircle
+                      className="h-10 w-10 cursor-pointer text-gray-300"
+                      onClick={() =>
+                        setDropdown(dropdown === "profile" ? "" : "profile")
+                      }
+                    />
+                  )}
+
                   {dropdown === "profile" && (
                     <div className="absolute right-0 mt-2 w-40 bg-gray-800 rounded shadow-lg py-2 z-50">
-                      <p className="px-4 py-2 text-white">{user?.name}</p>
+                      <p className="px-4 py-2 text-white">
+                        {user?.name || "User"}
+                      </p>
                       <button
                         onClick={handleLogout}
                         className="w-full text-left px-4 py-2 hover:bg-red-600 hover:text-white"
@@ -194,40 +206,45 @@ export default function Header() {
               <Link to={item.path} className="block py-2 hover:text-green-400">
                 {item.name}
               </Link>
-              {item.dropdown.map((sub, idx) => (
-                <Link
-                  key={idx}
-                  to={sub.path}
-                  className="block pl-4 py-1 text-sm hover:text-green-300"
-                >
-                  {sub.name}
-                </Link>
-              ))}
+              {item.dropdown.length > 0 &&
+                item.dropdown.map((sub, idx) => (
+                  <Link
+                    key={idx}
+                    to={sub.path}
+                    className="block pl-4 py-1 text-sm hover:text-green-300"
+                  >
+                    {sub.name}
+                  </Link>
+                ))}
             </div>
           ))}
 
           {!isLoggedIn ? (
-            <>
-              <Link to="/login" className="block py-2 hover:text-green-400">
-                Login
-              </Link>
-              <Link to="/signup" className="block py-2 hover:text-green-400">
-                Open Account
-              </Link>
-            </>
+            <Link to="/login" className="block py-2 hover:text-green-400">
+              Login
+            </Link>
           ) : (
             <div className="flex items-center space-x-2 mt-2">
-              <img
-                src={user?.photo || "/default-profile.png"}
-                alt="Profile"
-                className="h-10 w-10 rounded-full cursor-pointer"
-                onClick={() =>
-                  setDropdown(dropdown === "profile" ? "" : "profile")
-                }
-              />
+              {user?.profilePicture ? (
+                <img
+                  src={user.profilePicture}
+                  alt="Profile"
+                  className="h-10 w-10 rounded-full cursor-pointer border-2 border-yellow-400"
+                  onClick={() =>
+                    setDropdown(dropdown === "profile" ? "" : "profile")
+                  }
+                />
+              ) : (
+                <FaUserCircle
+                  className="h-10 w-10 cursor-pointer text-gray-300"
+                  onClick={() =>
+                    setDropdown(dropdown === "profile" ? "" : "profile")
+                  }
+                />
+              )}
               {dropdown === "profile" && (
                 <div className="flex flex-col mt-2 w-full bg-gray-700 rounded shadow-lg py-2">
-                  <p className="px-4 py-2 text-white">{user?.name}</p>
+                  <p className="px-4 py-2 text-white">{user?.name || "User"}</p>
                   <button
                     onClick={handleLogout}
                     className="w-full text-left px-4 py-2 hover:bg-red-600 hover:text-white"

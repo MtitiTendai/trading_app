@@ -1,6 +1,8 @@
+// Login.jsx
+
 import React, { useState } from "react";
 import { FaEnvelope, FaLock } from "react-icons/fa";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, Link } from "react-router-dom";
 import bgImage from "../assets/background2.jpg";
 import { login } from "../services/authService";
 
@@ -38,12 +40,21 @@ export default function Login({ setIsLoggedIn }) {
     try {
       const data = await login({ email, password });
 
-      if (data.token) {
+      if (data?.token) {
+        // ✅ Save token
         localStorage.setItem("token", data.token);
+
+        // ✅ Save user info (profile, email, etc.)
+        if (data.user) {
+          localStorage.setItem("user", JSON.stringify(data.user));
+        }
+
         setIsLoggedIn(true);
-        navigate("/"); // redirect to home
+
+        // ✅ redirect to dashboard/home after login
+        navigate("/");
       } else {
-        setServerError(data.message || "Login failed");
+        setServerError(data?.message || "Invalid email or password");
       }
     } catch (error) {
       console.error("Login error:", error);
@@ -97,6 +108,16 @@ export default function Login({ setIsLoggedIn }) {
             {errors.password && (
               <p className="text-red-400 text-sm mt-1">{errors.password}</p>
             )}
+          </div>
+
+          {/* ✅ Forgot Password link */}
+          <div className="text-right">
+            <Link
+              to="/reset-password"
+              className="text-yellow-400 hover:underline text-sm"
+            >
+              Forgot Password?
+            </Link>
           </div>
 
           <button

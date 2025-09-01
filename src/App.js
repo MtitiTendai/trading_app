@@ -10,6 +10,10 @@ import Dashboard from "./pages/Dashboard";
 import Investments from "./pages/Investments";
 import Referrals from "./pages/Referrals";
 import Profile from "./pages/Profile";
+import Deposit from "./pages/Deposit"; // <-- added Deposit page
+import About from "./pages/About";
+import CryptoDeposit from "./components/CryptoDeposit";
+
 
 function App() {
   const [isLoggedIn, setIsLoggedIn] = useState(false); 
@@ -21,6 +25,7 @@ function App() {
 
       <Routes>
         <Route path="/" element={<Home />} />
+        <Route path="/about" element={<About />} />
         <Route
           path="/signup"
           element={<Signup setIsLoggedIn={setIsLoggedIn} />}
@@ -33,7 +38,11 @@ function App() {
         <Route path="/investments" element={<Investments />} />
         <Route path="/referrals" element={<Referrals />} />
         <Route path="/profile" element={<Profile />} />
-       
+        <Route path="/deposit" element={<CryptoDeposit />} />
+
+        
+
+        <Route path="/deposit" element={<Deposit />} /> {/* <-- Deposit route added */}
       </Routes>
 
       {/* Footer appears on all pages */}
