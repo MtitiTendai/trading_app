@@ -1,18 +1,21 @@
 {
   "files": {
-    "main.css": "/trading_app/static/css/main.ce277522.css",
-    "main.js": "/trading_app/static/js/main.2316b8ac.js",
-    "static/js/453.670e15c7.chunk.js": "/trading_app/static/js/453.670e15c7.chunk.js",
+    "main.css": "/trading_app/static/css/main.5fd776d0.css",
+    "main.js": "/trading_app/static/js/main.4ec2a58e.js",
+    "static/js/453.54292a4b.chunk.js": "/trading_app/static/js/453.54292a4b.chunk.js",
+    "static/media/trading-team.jpg": "/trading_app/static/media/trading-team.48aecf209ce92fafe148.jpg",
     "static/media/dashboard2.png": "/trading_app/static/media/dashboard2.e5ef5702189abd082c68.png",
+    "static/media/secure.png": "/trading_app/static/media/secure.079c5f72beeae6a8c185.png",
     "static/media/background2.jpg": "/trading_app/static/media/background2.96681141b4a918e22fbb.jpg",
+    "static/media/about.jpg": "/trading_app/static/media/about.9b1727c627bd37809838.jpg",
     "static/media/tr_logo.jpg": "/trading_app/static/media/tr_logo.08408a8299d42e64b42b.jpg",
     "index.html": "/trading_app/index.html",
-    "main.ce277522.css.map": "/trading_app/static/css/main.ce277522.css.map",
-    "main.2316b8ac.js.map": "/trading_app/static/js/main.2316b8ac.js.map",
-    "453.670e15c7.chunk.js.map": "/trading_app/static/js/453.670e15c7.chunk.js.map"
+    "main.5fd776d0.css.map": "/trading_app/static/css/main.5fd776d0.css.map",
+    "main.4ec2a58e.js.map": "/trading_app/static/js/main.4ec2a58e.js.map",
+    "453.54292a4b.chunk.js.map": "/trading_app/static/js/453.54292a4b.chunk.js.map"
   },
   "entrypoints": [
-    "static/css/main.ce277522.css",
-    "static/js/main.2316b8ac.js"
+    "static/css/main.5fd776d0.css",
+    "static/js/main.4ec2a58e.js"
   ]
 }
